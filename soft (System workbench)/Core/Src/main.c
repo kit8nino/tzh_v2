@@ -1,0 +1,436 @@
+/* USER CODE BEGIN Header */
+/**
+  ******************************************************************************
+  * @file           : main.c
+  * @brief          : Main program body
+  ******************************************************************************
+  * @attention
+  *
+  * <h2><center>&copy; Copyright (c) 2020 STMicroelectronics.
+  * All rights reserved.</center></h2>
+  *
+  * This software component is licensed by ST under Ultimate Liberty license
+  * SLA0044, the "License"; You may not use this file except in compliance with
+  * the License. You may obtain a copy of the License at:
+  *                             www.st.com/SLA0044
+  *
+  ******************************************************************************
+  */
+/* USER CODE END Header */
+
+/* Includes ------------------------------------------------------------------*/
+#include "main.h"
+#include "cmsis_os.h"
+#include "adc.h"
+#include "dma.h"
+#include "rtc.h"
+#include "tim.h"
+#include "usart.h"
+#include "gpio.h"
+
+/* Private includes ----------------------------------------------------------*/
+/* USER CODE BEGIN Includes */
+#include "lcdlib.h"
+#include "ds18b20.h"
+//#include <stdio.h>
+/* USER CODE END Includes */
+
+/* Private typedef -----------------------------------------------------------*/
+/* USER CODE BEGIN PTD */
+
+/* USER CODE END PTD */
+
+/* Private define ------------------------------------------------------------*/
+/* USER CODE BEGIN PD */
+/* USER CODE END PD */
+
+/* Private macro -------------------------------------------------------------*/
+/* USER CODE BEGIN PM */
+
+/* USER CODE END PM */
+
+/* Private variables ---------------------------------------------------------*/
+
+/* USER CODE BEGIN PV */
+
+/* USER CODE END PV */
+
+/* Private function prototypes -----------------------------------------------*/
+void SystemClock_Config(void);
+void MX_FREERTOS_Init(void);
+/* USER CODE BEGIN PFP */
+
+/* USER CODE END PFP */
+
+/* Private user code ---------------------------------------------------------*/
+/* USER CODE BEGIN 0 */
+
+/* USER CODE END 0 */
+
+/**
+  * @brief  The application entry point.
+  * @retval int
+  */
+int main(void)
+{
+  /* USER CODE BEGIN 1 */
+
+  /* USER CODE END 1 */
+
+  /* MCU Configuration--------------------------------------------------------*/
+
+  /* Reset of all peripherals, Initializes the Flash interface and the Systick. */
+  HAL_Init();
+
+  /* USER CODE BEGIN Init */
+
+  /* USER CODE END Init */
+
+  /* Configure the system clock */
+  SystemClock_Config();
+
+  /* USER CODE BEGIN SysInit */
+
+  /* USER CODE END SysInit */
+
+  /* Initialize all configured peripherals */
+  MX_GPIO_Init();
+  MX_DMA_Init();
+  MX_RTC_Init();
+  MX_TIM1_Init();
+  MX_TIM4_Init();
+  MX_TIM2_Init();
+  MX_ADC1_Init();
+  MX_USART1_UART_Init();
+  MX_USART3_UART_Init();
+  /* USER CODE BEGIN 2 */
+
+  HAL_TIM_Base_Start(&htim4);
+  lcdInit();
+  lcdPrintMenu();
+  BUZZER_GPIO_Port->BSRR |= BUZZER_Pin;
+  HAL_Delay(500);
+  BUZZER_GPIO_Port->BRR |= BUZZER_Pin;
+  /* USER CODE END 2 */
+
+  /* Init scheduler */
+  osKernelInitialize();  /* Call init function for freertos objects (in freertos.c) */
+  MX_FREERTOS_Init(); 
+  /* Start scheduler */
+  osKernelStart();
+ 
+  /* We should never get here as control is now taken by the scheduler */
+  /* Infinite loop */
+  /* USER CODE BEGIN WHILE */
+  while (1)
+  {
+    /* USER CODE END WHILE */
+
+    /* USER CODE BEGIN 3 */
+  }
+  /* USER CODE END 3 */
+}
+
+/**
+  * @brief System Clock Configuration
+  * @retval None
+  */
+void SystemClock_Config(void)
+{
+  RCC_OscInitTypeDef RCC_OscInitStruct = {0};
+  RCC_ClkInitTypeDef RCC_ClkInitStruct = {0};
+  RCC_PeriphCLKInitTypeDef PeriphClkInit = {0};
+
+  /** Initializes the CPU, AHB and APB busses clocks 
+  */
+  RCC_OscInitStruct.OscillatorType = RCC_OSCILLATORTYPE_HSI|RCC_OSCILLATORTYPE_LSI;
+  RCC_OscInitStruct.HSIState = RCC_HSI_ON;
+  RCC_OscInitStruct.HSICalibrationValue = RCC_HSICALIBRATION_DEFAULT;
+  RCC_OscInitStruct.LSIState = RCC_LSI_ON;
+  RCC_OscInitStruct.PLL.PLLState = RCC_PLL_ON;
+  RCC_OscInitStruct.PLL.PLLSource = RCC_PLLSOURCE_HSI_DIV2;
+  RCC_OscInitStruct.PLL.PLLMUL = RCC_PLL_MUL16;
+  if (HAL_RCC_OscConfig(&RCC_OscInitStruct) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  /** Initializes the CPU, AHB and APB busses clocks 
+  */
+  RCC_ClkInitStruct.ClockType = RCC_CLOCKTYPE_HCLK|RCC_CLOCKTYPE_SYSCLK
+                              |RCC_CLOCKTYPE_PCLK1|RCC_CLOCKTYPE_PCLK2;
+  RCC_ClkInitStruct.SYSCLKSource = RCC_SYSCLKSOURCE_PLLCLK;
+  RCC_ClkInitStruct.AHBCLKDivider = RCC_SYSCLK_DIV1;
+  RCC_ClkInitStruct.APB1CLKDivider = RCC_HCLK_DIV2;
+  RCC_ClkInitStruct.APB2CLKDivider = RCC_HCLK_DIV1;
+
+  if (HAL_RCC_ClockConfig(&RCC_ClkInitStruct, FLASH_LATENCY_2) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  PeriphClkInit.PeriphClockSelection = RCC_PERIPHCLK_RTC|RCC_PERIPHCLK_ADC;
+  PeriphClkInit.RTCClockSelection = RCC_RTCCLKSOURCE_LSI;
+  PeriphClkInit.AdcClockSelection = RCC_ADCPCLK2_DIV8;
+  if (HAL_RCCEx_PeriphCLKConfig(&PeriphClkInit) != HAL_OK)
+  {
+    Error_Handler();
+  }
+}
+
+/* USER CODE BEGIN 4 */
+void lcdPrintMainText(float tSetup)
+{
+	lcdSetUserChar(0, (uint8_t *)rus_d);
+	lcdSetUserChar(1, (uint8_t *)rus_p);
+	lcdSetUserChar(2, (uint8_t *)rus_ts);
+	//1st string
+	lcdSetXY(0, 0);
+	lcdOut("to");	lcdSend(0, DATA); lcdOut(" :     ");
+	lcdSend(0xdf, DATA);  lcdOut(" ");
+	//уставка
+	char tempToStr[5];
+	lcdSetXY(12, 0);
+	floatToStr(tSetup, (char *)tempToStr, 1);
+	lcdOut(tempToStr);
+	//2nd string
+	lcdSetXY(0, 1);
+	lcdOut("t");	lcdSend(1, DATA); lcdOut("a");
+	lcdSend(2, DATA); lcdOut(":     ");
+
+	lcdSend(0xdf, DATA); lcdOut("     ");
+}
+
+void lcdPrintTemp(float ds1, float ds2)
+{
+	char tempToStr[5];
+	lcdSetXY(6, 0);
+	floatToStr(ds1, (char *)tempToStr, 1);
+	lcdOut(tempToStr);
+	lcdSetXY(6, 1);
+	floatToStr(ds2, (char *)tempToStr, 1);
+	lcdOut(tempToStr);
+}
+
+void lcdPrintPoweroff(void)
+{
+	lcdSetUserChar(0, (uint8_t *)rus_d);
+	lcdSetUserChar(6, (uint8_t *)rus_ya);
+	lcdSetUserChar(7, (uint8_t *)rus_l);
+	lcdSetUserChar(3, (uint8_t *)rus_t);
+	lcdSetUserChar(4, (uint8_t *)rus_k);
+
+	lcdSetXY(0, 0);
+	lcdOut("O"); lcdSend(0, DATA); lcdOut("e");
+	lcdSend(6, DATA); lcdSend(7, DATA); lcdOut("o o");
+	lcdSend(3, DATA); lcdSend(4, DATA); lcdSend(7, DATA);
+	lcdOut(".    ");
+}
+
+void lcdPrintDsError(uint8_t dsNum)
+{
+	lcdSetUserChar(0, (uint8_t *)rus_d);
+	lcdSetUserChar(3, (uint8_t *)rus_t);
+	lcdSetUserChar(5, (uint8_t *)rus_i);
+	lcdSetUserChar(1, (uint8_t *)rus_p);
+	lcdSetUserChar(2, (uint8_t *)rus_ts);
+	lcdSetXY(0, 1);
+	lcdOut("He");lcdSend(5, DATA);lcdOut("c");lcdSend(1, DATA);
+	lcdOut("p. ");lcdSend(0, DATA);lcdOut("a");lcdSend(3, DATA);
+	lcdOut(".");
+	if(1==dsNum)
+	{
+		lcdSend(1, DATA); lcdOut("a");
+		lcdSend(2, DATA); lcdOut(" ");
+	}
+	else
+	{
+		lcdOut("o"); lcdSend(0, DATA); lcdOut("  ");
+	}
+}
+void lcdPrintMenu(void)
+{
+//	lcdSetUserChar(4, (uint8_t *)rus_Z);
+	lcdSetUserChar(0, (uint8_t *)rus_d);
+	lcdSetUserChar(5, (uint8_t *)rus_ii);
+	lcdOut("3a");
+	lcdSend(0, DATA); lcdOut("a"); lcdSend(5, DATA);
+	lcdOut(" t:     ");
+	lcdSend(0xdf, DATA); lcdOut("C ");
+}
+
+void lcdPrintTSet(float tSetup)
+{
+	char tempToStr[5];
+	lcdSetXY(9, 0);
+	floatToStr(tSetup, (char *)tempToStr, 1);
+	lcdOut(tempToStr);
+}
+
+void lcdPrintShortcutError(void)
+{
+	lcdClear();
+	lcdPrintPoweroff();
+	lcdSetXY(0, 1);
+	lcdOut("K3 o"); lcdSend(0, DATA); lcdOut("e");
+	lcdSend(6, DATA); lcdSend(7, DATA); lcdOut("a");
+}
+
+void lcdPrintHightempError(void)
+{
+//	lcdClear();
+	lcdPrintPoweroff();
+
+	lcdSetUserChar(2, (uint8_t *)rus_p);
+	lcdSetUserChar(5, (uint8_t *)rus_n);
+	lcdSetXY(0, 1);
+	lcdOut("O"); lcdSend(2, DATA); lcdOut("ac");
+	lcdSend(5, DATA); lcdOut(". ");
+	lcdOut("t"); lcdSend(0xdf, DATA); lcdOut("C!     ");
+}
+
+void lcdPrintWirebreakError(void)
+{
+//	lcdClear();
+	lcdPrintPoweroff();
+	lcdSetUserChar(2, (uint8_t *)rus_b);
+	lcdSetUserChar(5, (uint8_t *)rus_y);
+	lcdSetUserChar(1, (uint8_t *)rus_v);
+
+	lcdSetXY(0, 1);
+	lcdOut("O"); lcdSend(2, DATA); lcdOut("p");
+	lcdSend(5, DATA); lcdSend(1, DATA);
+	lcdOut(" o"); lcdSend(0, DATA); lcdOut(".");
+	lcdOut("       ");
+}
+
+void uLongToStr(uint32_t Value, char * String)
+{
+	uint8_t zero = 0;
+  uint8_t tmp = 0;
+  uint32_t cnt = 1000000000;
+  while(cnt != 1)
+  {
+    while(Value>=cnt)
+    {
+      Value -= cnt;
+      tmp++;
+    }
+    if (tmp) zero = 1;
+    if (zero) * String++ = tmp + 48;
+    tmp = 0;
+    cnt /= 10;
+  }
+  * String++ = Value + 48;
+  * String = 0;
+}
+
+void floatToStr(float Value, char * String, uint8_t Accuracy)
+{
+	int32_t k = 1;
+	uint32_t tmp;
+	uint8_t Len;
+	while (Accuracy--) k *= 10;
+        tmp = MOD((int32_t)((Value*(float)k)) - ((int32_t)Value)*k);
+        if(Value<0)
+        {
+          * String++ = '-';
+          Value = -Value;
+        }
+	uLongToStr((uint32_t)Value, String);
+	Len = StringLen(String);
+	String[Len++]='.';
+	uLongToStr(tmp, String + Len);
+}
+
+uint8_t StringLen(char * String)
+{
+        char cnt = 0;
+        while (* String++) cnt++;
+        return cnt;
+}
+
+uint32_t MOD(int32_t Value)
+{
+	if (Value>0)
+          return Value;
+	else
+          return -Value;
+}
+
+uint32_t readFlash(uint32_t address)
+{
+//	return *((uint32_t)address);
+	return 0;
+}
+
+uint8_t readSettings(void)
+{
+	return 0;
+}
+
+void writeSettings(void)
+{
+    FLASH_EraseInitTypeDef EraseInitStruct;
+
+    uint32_t PAGEError = 0;
+    EraseInitStruct.TypeErase   = FLASH_TYPEERASE_PAGES;
+    EraseInitStruct.PageAddress = SETTINGS_PAGE;
+    EraseInitStruct.NbPages     = 1;
+    HAL_FLASH_Unlock();   // Разблокируем флеш память
+    HAL_FLASHEx_Erase(&EraseInitStruct, &PAGEError);
+//    HAL_FLASH_Program(FLASH_TYPEPROGRAM_DOUBLEWORD, 0x0800F800, sTimeWorkL);   // Записываем значение переменной isTimeWorkL на 63 странице флеш памяти
+    HAL_FLASH_Lock();   // Блокируем флеш память
+}
+
+/* USER CODE END 4 */
+
+ /**
+  * @brief  Period elapsed callback in non blocking mode
+  * @note   This function is called  when TIM3 interrupt took place, inside
+  * HAL_TIM_IRQHandler(). It makes a direct call to HAL_IncTick() to increment
+  * a global variable "uwTick" used as application time base.
+  * @param  htim : TIM handle
+  * @retval None
+  */
+void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
+{
+  /* USER CODE BEGIN Callback 0 */
+
+  /* USER CODE END Callback 0 */
+  if (htim->Instance == TIM3) {
+    HAL_IncTick();
+  }
+  /* USER CODE BEGIN Callback 1 */
+
+  /* USER CODE END Callback 1 */
+}
+
+/**
+  * @brief  This function is executed in case of error occurrence.
+  * @retval None
+  */
+void Error_Handler(void)
+{
+  /* USER CODE BEGIN Error_Handler_Debug */
+  /* User can add his own implementation to report the HAL error return state */
+
+  /* USER CODE END Error_Handler_Debug */
+}
+
+#ifdef  USE_FULL_ASSERT
+/**
+  * @brief  Reports the name of the source file and the source line number
+  *         where the assert_param error has occurred.
+  * @param  file: pointer to the source file name
+  * @param  line: assert_param error line source number
+  * @retval None
+  */
+void assert_failed(uint8_t *file, uint32_t line)
+{ 
+  /* USER CODE BEGIN 6 */
+  /* User can add his own implementation to report the file name and line number,
+     tex: printf("Wrong parameters value: file %s on line %d\r\n", file, line) */
+  /* USER CODE END 6 */
+}
+#endif /* USE_FULL_ASSERT */
+
+/************************ (C) COPYRIGHT STMicroelectronics *****END OF FILE****/

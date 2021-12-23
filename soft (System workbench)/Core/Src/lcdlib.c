@@ -504,8 +504,9 @@ void lcdPinsLow()
 }
 
 void lcdDelay(uint32_t delay) {
-	TIM4->CNT = 0;
-	while(TIM4->CNT < delay);
+	TIM2->CNT = 0;
+	while(TIM2->CNT < delay);
+//	HAL_Delay(1);
 //	for(uint16_t i=delay*8192;i>0;i--);
 }
 

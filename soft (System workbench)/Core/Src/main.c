@@ -105,12 +105,17 @@ int main(void)
   MX_USART3_UART_Init();
   /* USER CODE BEGIN 2 */
 
+  HAL_TIM_Base_Start(&htim2);
   HAL_TIM_Base_Start(&htim4);
+
   lcdInit();
-  lcdPrintMenu();
-  BUZZER_GPIO_Port->BSRR |= BUZZER_Pin;
-  HAL_Delay(500);
-  BUZZER_GPIO_Port->BRR |= BUZZER_Pin;
+  lcdSetState(LCD_ENABLE, CURSOR_DISABLE, NO_BLINK);
+  lcdPrintInitText();
+//	BUZZER_GPIO_Port->BSRR |= BUZZER_Pin;
+  HAL_TIM_PWM_Start(&htim4, TIM_CHANNEL_2);
+  HAL_Delay(700);
+//  BUZZER_GPIO_Port->BRR |= BUZZER_Pin;
+  HAL_TIM_PWM_Stop(&htim4, TIM_CHANNEL_2);
   /* USER CODE END 2 */
 
   /* Init scheduler */
@@ -177,37 +182,115 @@ void SystemClock_Config(void)
 }
 
 /* USER CODE BEGIN 4 */
-void lcdPrintMainText(float tSetup)
+void lcdPrintInitText(void)
+{
+	lcdSetUserChar(7, (uint8_t *)rus_P);
+	lcdSetUserChar(1, (uint8_t *)rus_p);
+	lcdSetUserChar(2, (uint8_t *)rus_ts);
+	lcdSetUserChar(3, (uint8_t *)rus_i);
+	lcdSetUserChar(4, (uint8_t *)rus_n);
+	lcdSetUserChar(5, (uint8_t *)rus_t);
+
+	lcdSetXY(0, LCD_PATIENT_STRING);
+	lcdSend(7, DATA); lcdOut("a"); lcdSend(2, DATA);
+	lcdSend(3, DATA); lcdOut("e"); lcdSend(4, DATA);
+	lcdSend(5, DATA); lcdOut(" -----");
+	lcdSend(0xdf, DATA); lcdOut("C");
+	lcdSetXY(0, LCD_MAT_STRING);
+	lcdOut("Ma"); lcdSend(5, DATA);lcdOut("pa");
+	lcdSend(2, DATA); lcdOut(" xxxx");
+	lcdSend(0xdf, DATA); lcdOut("C");
+}
+
+void lcdPrintMainText(uint8_t inTSetView)
 {
 	lcdSetUserChar(0, (uint8_t *)rus_d);
 	lcdSetUserChar(1, (uint8_t *)rus_p);
 	lcdSetUserChar(2, (uint8_t *)rus_ts);
-	//1st string
-	lcdSetXY(0, 0);
-	lcdOut("to");	lcdSend(0, DATA); lcdOut(" :     ");
-	lcdSend(0xdf, DATA);  lcdOut(" ");
+
+	if(!inTSetView){
+		lcdSetXY(0, LCD_MAT_STRING);
+		lcdOut("to");	lcdSend(0, DATA); lcdOut(" :     ");
+		lcdSend(0xdf, DATA);  lcdOut(" ");
+	}
 	//уставка
-	char tempToStr[5];
-	lcdSetXY(12, 0);
-	floatToStr(tSetup, (char *)tempToStr, 1);
-	lcdOut(tempToStr);
-	//2nd string
-	lcdSetXY(0, 1);
+//	char tempToStr[5];
+//	lcdSetXY(12, 0);
+//	floatToStr(tSetup, (char *)tempToStr, 1);
+//	lcdOut(tempToStr);
+	//пока не нужна
+
+	lcdSetXY(0, LCD_PATIENT_STRING);
 	lcdOut("t");	lcdSend(1, DATA); lcdOut("a");
 	lcdSend(2, DATA); lcdOut(":     ");
 
 	lcdSend(0xdf, DATA); lcdOut("     ");
 }
 
-void lcdPrintTemp(float ds1, float ds2)
+void lcdPrintPatientText(void)
+{
+	lcdSetUserChar(0, (uint8_t *)rus_d);
+	lcdSetUserChar(1, (uint8_t *)rus_p);
+	lcdSetUserChar(2, (uint8_t *)rus_ts);
+
+	lcdSetXY(0, LCD_PATIENT_STRING);
+	lcdOut("t"); lcdSend(1, DATA); lcdOut("a");
+	lcdSend(2, DATA); lcdOut(":     ");
+
+	lcdSend(0xdf, DATA); lcdOut("C   ");
+}
+
+void lcdPrintMatText(void)
+{
+	lcdSetUserChar(0, (uint8_t *)rus_d);
+	lcdSetUserChar(1, (uint8_t *)rus_p);
+	lcdSetUserChar(2, (uint8_t *)rus_ts);
+
+	lcdSetXY(0, LCD_MAT_STRING);
+	lcdOut("to");	lcdSend(0, DATA); lcdOut(" :     ");
+	lcdSend(0xdf, DATA);  lcdOut("C    ");
+}
+
+void lcdPrintTemp(uint8_t str_num, float ds1)
 {
 	char tempToStr[5];
-	lcdSetXY(6, 0);
+
 	floatToStr(ds1, (char *)tempToStr, 1);
+	lcdSetXY(6, str_num);
 	lcdOut(tempToStr);
-	lcdSetXY(6, 1);
-	floatToStr(ds2, (char *)tempToStr, 1);
+}
+
+void lcdPrintTSetZadano(float tSetup){
+	lcdSetUserChar(5, (uint8_t *)rus_D);
+	lcdSetXY(0, LCD_MAT_STRING);
+	lcdOut("3A"); lcdSend(5, DATA); lcdOut("AHO ");
+	char tempToStr[5];
+	floatToStr(tSetup, (char *)tempToStr, 1);
+//	lcdSetXY(8, LCD_MAT_STRING);
+	lcdOut(tempToStr); lcdSend(0xdf, DATA); lcdOut("C");
+}
+
+void lcdPrintMenu(void)
+{
+	lcdSetUserChar(6, (uint8_t *)rus_I);
+	lcdSetUserChar(5, (uint8_t *)rus_D);
+
+	lcdSetXY(0, LCD_MAT_STRING);
+	lcdOut("3A");
+	lcdSend(5, DATA); lcdOut("AH"); lcdSend(6, DATA);
+	lcdOut("E:        ");
+
+}
+
+void lcdPrintTSet(float tSetup)
+{
+	char tempToStr[5];
+
+	floatToStr(tSetup, (char *)tempToStr, 1);
+	lcdSetXY(9, LCD_MAT_STRING);
 	lcdOut(tempToStr);
+	lcdSend(0xdf, DATA);
+	lcdOut("C");
 }
 
 void lcdPrintPoweroff(void)
@@ -224,6 +307,20 @@ void lcdPrintPoweroff(void)
 	lcdSend(3, DATA); lcdSend(4, DATA); lcdSend(7, DATA);
 	lcdOut(".    ");
 }
+
+void lcdPrintError(void)
+{
+	lcdSetUserChar(6, (uint8_t *)rus_P);
+	lcdSetUserChar(7, (uint8_t *)rus_myagk);
+	lcdSetUserChar(4, (uint8_t *)rus_I);
+
+
+	lcdSetXY(0, LCD_MAT_STRING);
+	lcdOut("HE"); lcdSend(4, DATA); lcdOut("C");
+	lcdSend(6, DATA); lcdOut("PABHOCT"); lcdSend(7, DATA);
+	lcdOut("   ");
+}
+
 
 void lcdPrintDsError(uint8_t dsNum)
 {
@@ -246,24 +343,6 @@ void lcdPrintDsError(uint8_t dsNum)
 		lcdOut("o"); lcdSend(0, DATA); lcdOut("  ");
 	}
 }
-void lcdPrintMenu(void)
-{
-//	lcdSetUserChar(4, (uint8_t *)rus_Z);
-	lcdSetUserChar(0, (uint8_t *)rus_d);
-	lcdSetUserChar(5, (uint8_t *)rus_ii);
-	lcdOut("3a");
-	lcdSend(0, DATA); lcdOut("a"); lcdSend(5, DATA);
-	lcdOut(" t:     ");
-	lcdSend(0xdf, DATA); lcdOut("C ");
-}
-
-void lcdPrintTSet(float tSetup)
-{
-	char tempToStr[5];
-	lcdSetXY(9, 0);
-	floatToStr(tSetup, (char *)tempToStr, 1);
-	lcdOut(tempToStr);
-}
 
 void lcdPrintShortcutError(void)
 {
@@ -272,6 +351,14 @@ void lcdPrintShortcutError(void)
 	lcdSetXY(0, 1);
 	lcdOut("K3 o"); lcdSend(0, DATA); lcdOut("e");
 	lcdSend(6, DATA); lcdSend(7, DATA); lcdOut("a");
+}
+
+void lcdPrintShortcutErrorE795(void)
+{
+	lcdClear();
+	lcdPrintError();
+	lcdSetXY(0, 0);
+	lcdOut("E795_            ");
 }
 
 void lcdPrintHightempError(void)
@@ -302,9 +389,17 @@ void lcdPrintWirebreakError(void)
 	lcdOut("       ");
 }
 
+void lcdPrintError45(void)
+{
+//	lcdClear();
+
+	lcdSetXY(0, 0);
+	lcdOut("45              ");
+}
+
 void uLongToStr(uint32_t Value, char * String)
 {
-	uint8_t zero = 0;
+  uint8_t zero = 0;
   uint8_t tmp = 0;
   uint32_t cnt = 1000000000;
   while(cnt != 1)

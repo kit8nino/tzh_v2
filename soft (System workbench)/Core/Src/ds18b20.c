@@ -125,7 +125,7 @@ void Task_Ds18b20(void const * argument)
 	uint32_t tickcount=xTaskGetTickCount();
 	uint8_t ds18ErrorCount[_DS18B20_MAX_SENSORS];
 	const uint8_t errorNumToAlert=2;
-	const float dsCalibrate[_DS18B20_MAX_SENSORS]={.0, .25};
+	const float dsCalibrate[_DS18B20_MAX_SENSORS]={.0, .0};
 	do
 	{
 		vTaskDelayUntil(&tickcount, _DS18B20_UPDATE_INTERVAL_MS);
@@ -179,7 +179,7 @@ void Task_Ds18b20(void const * argument)
 				{
 					Ds18b20Delay(100);
 //					ds18b20[i].DataIsValid = DS18B20_Read(&OneWire, ds18b20[TempSensorCount-i].Address, &ds18b20[i].Temperature);
-					if(DS18B20_Read(&OneWire, ds18b20[TempSensorCount-i].Address, &ds18b20[i].Temperature))
+					if(DS18B20_Read(&OneWire, ds18b20[TempSensorCount-i-1].Address, &ds18b20[i].Temperature))
 					{
 						ds18b20[i].Temperature += dsCalibrate[i];
 						ds18b20[i].DataIsValid = 1;

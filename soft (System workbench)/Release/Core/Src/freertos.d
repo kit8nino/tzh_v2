@@ -48,7 +48,8 @@ Core/Src/freertos.o: ../Core/Src/freertos.c \
  C:/Users/Lenovo/Documents/tzh_all/tzh_v2/Core/Inc/gpio.h \
  C:/Users/Lenovo/Documents/tzh_all/tzh_v2/Core/Inc/main.h \
  C:/Users/Lenovo/Documents/tzh_all/tzh_v2/Core/Inc/adc.h \
- C:/Users/Lenovo/Documents/tzh_all/tzh_v2/Core/Inc/tim.h
+ C:/Users/Lenovo/Documents/tzh_all/tzh_v2/Core/Inc/tim.h \
+ C:/Users/Lenovo/Documents/tzh_all/tzh_v2/Core/Inc/lcdlib.h
 
 C:/Users/Lenovo/Documents/tzh_all/tzh_v2/Middlewares/Third_Party/FreeRTOS/Source/include/FreeRTOS.h:
 
@@ -149,3 +150,5 @@ C:/Users/Lenovo/Documents/tzh_all/tzh_v2/Core/Inc/main.h:
 C:/Users/Lenovo/Documents/tzh_all/tzh_v2/Core/Inc/adc.h:
 
 C:/Users/Lenovo/Documents/tzh_all/tzh_v2/Core/Inc/tim.h:
+
+C:/Users/Lenovo/Documents/tzh_all/tzh_v2/Core/Inc/lcdlib.h:

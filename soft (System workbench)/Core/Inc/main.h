@@ -56,16 +56,24 @@ void Error_Handler(void);
 /* USER CODE BEGIN EFP */
 void uLongToStr (unsigned long Value, char * String);
 void floatToStr(float Value, char * String, uint8_t Accuracy);
-void lcdPrintMainText(float tSetup);
-void lcdPrintTemp(float ds1, float ds2);
+void lcdPrintInitText(void);
+void lcdPrintMainText(uint8_t inTSetView);
+void lcdPrintPatientText(void);
+void lcdPrintMatText(void);
+void lcdPrintTSet(float tSetup);
+void lcdPrintTemp(uint8_t str_num, float ds1);
 void lcdPrintDsError(uint8_t dsNum);
 void lcdPrintMenu(void);
 void lcdPrintTSet(float tSetup);
+void lcdPrintTSetZadano(float tSetup);
 void lcdPrintPoweroff(void);
+void lcdPrintError(void);
 void lcdPrintShortcutError(void);
 void lcdPrintHightempError(void);
 void lcdPrintWirebreakError(void);
+void lcdPrintError45(void);
 void lcdPrintShortcutError(void);
+void lcdPrintShortcutErrorE795(void);
 uint8_t StringLen(char * String);
 uint32_t MOD(int32_t Value);
 uint32_t readFlash(uint32_t address);
@@ -104,10 +112,6 @@ void writeSettings();
 #define BUZZER_GPIO_Port GPIOB
 /* USER CODE BEGIN Private defines */
 // Определяем параметры PID
-//#define consKp  570
-//#define consKi  2.7*30 *10
-//#define consKd  100/30 /10
-
 #define consKp  10
 #define consKi  0.001
 #define consKd  0.01
@@ -124,10 +128,12 @@ void writeSettings();
 #define BTNS_GPIO_Port GPIOB
 #define BTN_READ_DELAY_MS 100
 #define BTN_DEBOUNCE_DELAY_MS 50
-#define MENU_ENTER_DELAY_MS 700
+#define BTN_PRESSED_BEEP 70
+#define MENU_ENTER_DELAY_MS 400
 #define MENU_ENTER_BEEP 300
-#define RESET_MENU_DELAY_MS 6500
-#define CURRENT_MAX_LIMIT 107 	//66 - 5.3A, 107, 0.5Ohm = 187, 162 - 11A
+#define RESET_MENU_DELAY_MS 15000
+#define RESET_TSET_DELAY_MS 10000
+#define CURRENT_MAX_LIMIT 94 	//66 - 5.3A, 107, 0.5Ohm = 187, 162 - 11A
 #define CURRENT_MIN_LIMIT 2 	//2, 38
 #define SHORTCUT_ERR_BEEP 900
 #define WIREBREAK_ERR_BEEP 250
@@ -139,6 +145,9 @@ void writeSettings();
 
 #define SETTINGS_ENTER_DELAY_MS 14000
 #define SETTINGS_PAGE 0x0800F7C2
+
+#define LCD_MAT_STRING	1
+#define LCD_PATIENT_STRING	0
 /* USER CODE END Private defines */
 
 #ifdef __cplusplus

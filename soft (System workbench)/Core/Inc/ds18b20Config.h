@@ -11,14 +11,15 @@
 
 #define	_DS18B20_CONVERT_TIMEOUT_MS					5000		
 #if (_DS18B20_USE_FREERTOS==1)
-#define	_DS18B20_UPDATE_INTERVAL_MS					850					//  (((	if==0  >> Ds18b20_ManualConvert()  )))    ((( if>0  >>>> Auto refresh )))
+#define	_DS18B20_UPDATE_INTERVAL_MS					1000					//  (((	if==0  >> Ds18b20_ManualConvert()  )))    ((( if>0  >>>> Auto refresh )))
 #endif
 
 
-#define	_DS18B20_TIMER											htim4
+#define	_DS18B20_TIMER											htim2
 //###################################################################################
 
-#define ds18Reverse 0
+//порядок датчиков: 0 - обычный, 1 - обратный
+#define ds18Reverse 1
 
 #endif
 

@@ -265,11 +265,11 @@ void lcdPrintMatText(void)
 	lcdSend(0xdf, DATA);  lcdOut("C");
 }
 
-void lcdPrintTemp(uint8_t str_num, float ds1)
+void lcdPrintTemp(uint8_t str_num, float ds1, uint8_t connected)
 {
 	char tempToStr[5];
 
-	if(ds1!=1.) //датчик пациента не инициализировался
+	if(connected!=0) //датчик пациента не инициализировался
 	{
 		floatToStr(ds1, (char *)tempToStr, 1);
 		lcdSetXY(10, str_num);

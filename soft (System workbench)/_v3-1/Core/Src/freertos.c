@@ -431,7 +431,6 @@ void StartDefaultTask(void *argument)
 						if(inMenu==0)
 						{
 							lcdPrintError();
-//							lcdPrintDsError(0);
 							lcdPrintError45();
 						}
 						if(xSemaphoreTake(xBeepMutexHandle, tPERIOD ) == pdTRUE)
@@ -442,19 +441,19 @@ void StartDefaultTask(void *argument)
 					{
 						if(tempConnected[1] != 1)
 						{
-//								lcdPrintDsError(1);
-							lcdPrintError45();
-							lcdPrintError();
+//							lcdPrintError45();
+//							lcdPrintError();
 							if(xSemaphoreTake(xBeepMutexHandle, tPERIOD ) == pdTRUE)
 							{
-								beep(DS_ERR_BEEP, DS_ERR_BEEP);
+//								beep(DS_ERR_BEEP, DS_ERR_BEEP);
+
 							}
 						}else
 						{
 							if(inMenu==0)
 							{
 								lcdPrintPatientText();
-								lcdPrintTemp(LCD_PATIENT_STRING, tempValue[1]);
+								lcdPrintTemp(LCD_PATIENT_STRING, tempValue[1], tempConnected[1]);
 							}
 
 
@@ -464,7 +463,7 @@ void StartDefaultTask(void *argument)
 						{
 							if(inTSetView==0) {
 								lcdPrintMatText();
-								lcdPrintTemp(LCD_MAT_STRING, tempValue[0]);
+								lcdPrintTemp(LCD_MAT_STRING, tempValue[0], tempConnected[0]);
 							}else
 							{
 								lcdPrintTSetZadano(tSet);
@@ -626,6 +625,7 @@ void tPwmTask(void *argument)
 			{
 				HAL_GPIO_WritePin(MAT_OUT_GPIO_Port, MAT_OUT_Pin, GPIO_PIN_SET);
 				osDelay(1);
+				HAL_GPIO_WritePin(MAT_OUT_GPIO_Port, MAT_OUT_Pin, GPIO_PIN_RESET);
 	//			delay for conversions
 	//			for(uint16_t i=0;i<64;i++);
 				adc = 0;
@@ -633,7 +633,6 @@ void tPwmTask(void *argument)
 				{
 					adc += adc_buffer[i];
 				}
-				HAL_GPIO_WritePin(MAT_OUT_GPIO_Port, MAT_OUT_Pin, GPIO_PIN_RESET);
 
 				adc = adc >> 2;
 
@@ -648,6 +647,7 @@ void tPwmTask(void *argument)
 				{
 					HAL_GPIO_WritePin(MAT_OUT_GPIO_Port, MAT_OUT_Pin, GPIO_PIN_SET);
 				}
+
 				if((pwmOut != 0) && (adc <= CURRENT_MIN_LIMIT))
 				{
 					xSemaphoreGive(errWireBreakHandle);

@@ -269,11 +269,18 @@ void lcdPrintTemp(uint8_t str_num, float ds1, uint8_t connected)
 {
 	char tempToStr[5];
 
-	if(connected!=0) //датчик пациента не инициализировался
+	if(connected == 1) //датчик инициализировался
 	{
-		floatToStr(ds1, (char *)tempToStr, 1);
-		lcdSetXY(10, str_num);
-		lcdOut(tempToStr);
+		if((ds1 > HIGHEST_TEMP) && (str_num == LCD_MAT_STRING))
+		{
+			lcdSetXY(9, str_num);
+			lcdOut("-----");
+		}else
+		{
+			floatToStr(ds1, (char *)tempToStr, 1);
+			lcdSetXY(10, str_num);
+			lcdOut(tempToStr);
+		}
 	}else
 	{
 		lcdSetXY(9, str_num);

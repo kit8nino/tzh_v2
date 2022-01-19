@@ -404,6 +404,33 @@ void StartDefaultTask(void *argument)
 				}
 			}
 		}else
+		{
+			if(tempValue[0] >= HIGHEST_TEMP)
+			{
+				HAL_GPIO_WritePin(MAT_OUT_GPIO_Port, MAT_OUT_Pin, GPIO_PIN_RESET);
+				pwmOut = 0;
+				//при превышении порога температуры сбрасываем интегральную ошибку
+				pidIntErr = 0;
+				if(inMenu==0)
+				{
+//					lcdPrintHightempError();
+//					lcdPrintError45();
+//					lcdPrintError();
+//					xSemaphoreGive(xLcdMutexHandle);
+					lcdPrintMatText();
+					lcdPrintTemp(LCD_MAT_STRING, tempValue[0], tempConnected[0]);
+
+					lcdPrintPatientText();
+					lcdPrintTemp(LCD_PATIENT_STRING, tempValue[1], tempConnected[1]);
+
+				}
+
+				if(xSemaphoreTake(xBeepMutexHandle, tPERIOD ) == pdTRUE)
+				{
+					beep(HIGHTEMP_ERR_BEEP, HIGHTEMP_ERR_BEEP);
+				}
+			}else
+
 			{
 				if(xSemaphoreTake(errWireBreakHandle, 0) == pdTRUE)
 				{
@@ -443,11 +470,11 @@ void StartDefaultTask(void *argument)
 						{
 //							lcdPrintError45();
 //							lcdPrintError();
-							if(xSemaphoreTake(xBeepMutexHandle, tPERIOD ) == pdTRUE)
-							{
+//							if(xSemaphoreTake(xBeepMutexHandle, tPERIOD ) == pdTRUE)
+//							{
 //								beep(DS_ERR_BEEP, DS_ERR_BEEP);
-
-							}
+//
+//							}
 						}else
 						{
 							if(inMenu==0)
@@ -478,6 +505,7 @@ void StartDefaultTask(void *argument)
 					}
 				}
 			}
+		}
 
 //		xSemaphoreGive(xLcdMutexHandle);
 		osDelay(tPERIOD);
@@ -606,14 +634,14 @@ void tPwmTask(void *argument)
 	TickType_t xLastWakeTime;
 	xLastWakeTime = xTaskGetTickCount();
 
-	volatile uint16_t adc;
-	const uint8_t convNumber=4;
+	volatile uint32_t adc;
+	const uint8_t convNumber=8;
 	uint16_t adc_buffer[convNumber];
 
 	HAL_ADCEx_Calibration_Start(&hadc1);
 
 	HAL_ADC_Start_DMA(&hadc1, (uint32_t *) &adc_buffer, sizeof(adc_buffer));
-//	HAL_ADC_Start_DMA(&hadc1, (uint32_t *) &adc, sizeof(adc));
+
   /* Infinite loop */
 	for(;;)
 	{
@@ -634,7 +662,7 @@ void tPwmTask(void *argument)
 					adc += adc_buffer[i];
 				}
 
-				adc = adc >> 2;
+				adc = adc >> 3;
 
 				if(adc > CURRENT_MAX_LIMIT)
 				{
@@ -645,7 +673,7 @@ void tPwmTask(void *argument)
 				}
 				else
 				{
-					HAL_GPIO_WritePin(MAT_OUT_GPIO_Port, MAT_OUT_Pin, GPIO_PIN_SET);
+//					HAL_GPIO_WritePin(MAT_OUT_GPIO_Port, MAT_OUT_Pin, GPIO_PIN_SET);
 				}
 
 				if((pwmOut != 0) && (adc <= CURRENT_MIN_LIMIT))
@@ -653,11 +681,10 @@ void tPwmTask(void *argument)
 					xSemaphoreGive(errWireBreakHandle);
 				}
 			}
-//			osDelay(pwmOut-2);
+		}else
+		{
+			HAL_GPIO_WritePin(MAT_OUT_GPIO_Port, MAT_OUT_Pin, GPIO_PIN_RESET);
 		}
-
-//		xQueueSend(xCurrQuHandle, &adc, 0);
-		HAL_GPIO_WritePin(MAT_OUT_GPIO_Port, MAT_OUT_Pin, GPIO_PIN_RESET);
 	}
   /* USER CODE END tPwmTask */
 }

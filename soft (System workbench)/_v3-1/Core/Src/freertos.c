@@ -351,6 +351,8 @@ void StartDefaultTask(void *argument)
 //	}
 	float pidErr=0, pidIntErr=0, pidDiffErr=0, lastError=0;
 	volatile float out;
+	float t1_old, t2_old;
+	uint8_t temp_dec=0;
 
 	inMenu = 0;
 	osTimerStop(menuEnterHandle);
@@ -359,7 +361,8 @@ void StartDefaultTask(void *argument)
 	osDelay(2000);
 	vTaskResume(pwmTaskHandle);
 //	xSemaphoreGive(xLcdMutexHandle);
-
+	t1_old = tempValue[0];
+	t2_old = tempValue[1];
 //	HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_3);
 
 	for(;;)
@@ -418,10 +421,10 @@ void StartDefaultTask(void *argument)
 //					lcdPrintError();
 //					xSemaphoreGive(xLcdMutexHandle);
 					lcdPrintMatText();
-					lcdPrintTemp(LCD_MAT_STRING, tempValue[0], tempConnected[0]);
+					lcdPrintTemp(LCD_MAT_STRING, t1_old, tempConnected[0]);
 
 					lcdPrintPatientText();
-					lcdPrintTemp(LCD_PATIENT_STRING, tempValue[1], tempConnected[1]);
+					lcdPrintTemp(LCD_PATIENT_STRING, t2_old, tempConnected[1]);
 
 				}
 
@@ -476,13 +479,13 @@ void StartDefaultTask(void *argument)
 //
 //							}
 							lcdPrintPatientText();
-							lcdPrintTemp(LCD_PATIENT_STRING, tempValue[1], tempConnected[1]);
+							lcdPrintTemp(LCD_PATIENT_STRING, t2_old, tempConnected[1]);
 						}else
 						{
 							if(inMenu==0)
 							{
 								lcdPrintPatientText();
-								lcdPrintTemp(LCD_PATIENT_STRING, tempValue[1], tempConnected[1]);
+								lcdPrintTemp(LCD_PATIENT_STRING, t2_old, tempConnected[1]);
 							}
 
 
@@ -492,7 +495,7 @@ void StartDefaultTask(void *argument)
 						{
 							if(inTSetView==0) {
 								lcdPrintMatText();
-								lcdPrintTemp(LCD_MAT_STRING, tempValue[0], tempConnected[0]);
+								lcdPrintTemp(LCD_MAT_STRING, t1_old, tempConnected[0]);
 							}else
 							{
 								lcdPrintTSetZadano(tSet);
@@ -510,6 +513,12 @@ void StartDefaultTask(void *argument)
 		}
 
 //		xSemaphoreGive(xLcdMutexHandle);
+		if(temp_dec++>TEMP_DECREMENT)
+		{
+			t1_old = tempValue[0];
+			t2_old = tempValue[1];
+		}
+
 		osDelay(tPERIOD);
 	}
   /* USER CODE END StartDefaultTask */

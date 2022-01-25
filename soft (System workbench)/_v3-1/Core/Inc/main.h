@@ -146,6 +146,8 @@ void calibrateDsTemp(void);
 #define HIGHTEMP_ERR_BEEP 100
 #define DS_ERR_BEEP	100
 
+#define TEMP_DECREMENT 5
+
 #define CONTRAST_PWM_PERIOD 127
 #define CONTRAST_PWM_PULSE 0
 

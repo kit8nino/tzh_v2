@@ -475,6 +475,8 @@ void StartDefaultTask(void *argument)
 //								beep(DS_ERR_BEEP, DS_ERR_BEEP);
 //
 //							}
+							lcdPrintPatientText();
+							lcdPrintTemp(LCD_PATIENT_STRING, tempValue[1], tempConnected[1]);
 						}else
 						{
 							if(inMenu==0)
@@ -653,7 +655,6 @@ void tPwmTask(void *argument)
 			{
 				HAL_GPIO_WritePin(MAT_OUT_GPIO_Port, MAT_OUT_Pin, GPIO_PIN_SET);
 				osDelay(1);
-				HAL_GPIO_WritePin(MAT_OUT_GPIO_Port, MAT_OUT_Pin, GPIO_PIN_RESET);
 	//			delay for conversions
 	//			for(uint16_t i=0;i<64;i++);
 				adc = 0;
@@ -661,7 +662,7 @@ void tPwmTask(void *argument)
 				{
 					adc += adc_buffer[i];
 				}
-
+				HAL_GPIO_WritePin(MAT_OUT_GPIO_Port, MAT_OUT_Pin, GPIO_PIN_RESET);
 				adc = adc >> 3;
 
 				if(adc > CURRENT_MAX_LIMIT)

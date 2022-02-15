@@ -137,7 +137,7 @@ void calibrateDsTemp(void);
 #define MENU_ENTER_BEEP 300
 #define RESET_MENU_DELAY_MS 15000
 #define RESET_TSET_DELAY_MS 10000
-#define CURRENT_MAX_LIMIT 70 	//66 - 5.3A, 107, 0.5Ohm = 187, 162 - 11A
+#define CURRENT_MAX_LIMIT 68 	//66 - 5.3A, 107, 0.5Ohm = 187, 162 - 11A
 								// при v=11.5 рабочее значение 55
 								// при v=14.6 рабочее значение 67
 #define CURRENT_MIN_LIMIT 2 	//2, 38
@@ -146,7 +146,7 @@ void calibrateDsTemp(void);
 #define HIGHTEMP_ERR_BEEP 100
 #define DS_ERR_BEEP	100
 
-#define TEMP_DECREMENT 5
+#define TEMP_DECREMENT 4
 
 #define CONTRAST_PWM_PERIOD 127
 #define CONTRAST_PWM_PULSE 0

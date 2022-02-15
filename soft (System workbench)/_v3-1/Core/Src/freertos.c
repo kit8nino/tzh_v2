@@ -513,10 +513,11 @@ void StartDefaultTask(void *argument)
 		}
 
 //		xSemaphoreGive(xLcdMutexHandle);
-		if(temp_dec++>TEMP_DECREMENT)
+		if(++temp_dec>TEMP_DECREMENT)
 		{
 			t1_old = tempValue[0];
 			t2_old = tempValue[1];
+			temp_dec = 0;
 		}
 
 		osDelay(tPERIOD);

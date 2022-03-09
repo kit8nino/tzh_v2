@@ -664,10 +664,9 @@ void tPwmTask(void *argument)
 			for(uint8_t j=0;j<pwmOut;j++)
 			{
 				HAL_GPIO_WritePin(MAT_OUT_GPIO_Port, MAT_OUT_Pin, GPIO_PIN_SET);
-				osDelay(1);
+//				osDelay(1);
 	//			delay for conversions
-	//			for(uint16_t i=0;i<64;i++);
-				adc = 0;
+				for(uint16_t i=0;i<128;i++) adc = 0;
 				for(uint8_t i=0; i<convNumber; i++)
 				{
 					adc += adc_buffer[i];
@@ -684,13 +683,14 @@ void tPwmTask(void *argument)
 				}
 				else
 				{
-//					HAL_GPIO_WritePin(MAT_OUT_GPIO_Port, MAT_OUT_Pin, GPIO_PIN_SET);
+					HAL_GPIO_WritePin(MAT_OUT_GPIO_Port, MAT_OUT_Pin, GPIO_PIN_SET);
 				}
 
 				if((pwmOut != 0) && (adc <= CURRENT_MIN_LIMIT))
 				{
 					xSemaphoreGive(errWireBreakHandle);
 				}
+				osDelay(1);
 			}
 		}else
 		{

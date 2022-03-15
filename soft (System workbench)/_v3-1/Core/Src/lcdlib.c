@@ -569,9 +569,9 @@ void lcdSetState(uint8_t state, uint8_t cur_state, uint8_t cur_mode)  {
 void lcdStrobe(void)
 {
 	LCD_EN_GPIO_Port->BSRR |= LCD_EN_Pin;
-	lcdDelay(400);
+	lcdDelay(300); //400
 	LCD_EN_GPIO_Port->BRR |= LCD_EN_Pin;
-	lcdDelay(100);
+	lcdDelay(100); //100
 }
 
 //void lcdSet4bitMode(void)

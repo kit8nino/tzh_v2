@@ -80,14 +80,14 @@ const osThreadAttr_t menuTask_attributes = {
   .cb_size = sizeof(menuTaskControlBlock),
   .stack_mem = &menuTaskBuffer[0],
   .stack_size = sizeof(menuTaskBuffer),
-  .priority = (osPriority_t) osPriorityNormal5,
+  .priority = (osPriority_t) osPriorityNormal2,
 };
 /* Definitions for btnManager */
 osThreadId_t btnManagerHandle;
 const osThreadAttr_t btnManager_attributes = {
   .name = "btnManager",
   .stack_size = 128 * 4,
-  .priority = (osPriority_t) osPriorityNormal5,
+  .priority = (osPriority_t) osPriorityNormal3,
 };
 /* Definitions for pwmTask */
 osThreadId_t pwmTaskHandle;
@@ -653,6 +653,7 @@ void tPwmTask(void *argument)
 	HAL_ADCEx_Calibration_Start(&hadc1);
 
 	HAL_ADC_Start_DMA(&hadc1, (uint32_t *) &adc_buffer, sizeof(adc_buffer));
+//	HAL_ADC_Start_DMA(&hadc1, (uint32_t *) &adc, sizeof(adc));
 
   /* Infinite loop */
 	for(;;)
@@ -666,27 +667,22 @@ void tPwmTask(void *argument)
 				HAL_GPIO_WritePin(MAT_OUT_GPIO_Port, MAT_OUT_Pin, GPIO_PIN_SET);
 //				osDelay(1);
 	//			delay for conversions
-				for(uint16_t i=0;i<128;i++) adc = 0;
-				for(uint8_t i=0; i<convNumber; i++)
-				{
-					adc += adc_buffer[i];
-				}
-				HAL_GPIO_WritePin(MAT_OUT_GPIO_Port, MAT_OUT_Pin, GPIO_PIN_RESET);
-				adc = adc >> 3;
+				for(uint16_t i=0;i<128;i++)
+					{
+//						for(uint8_t n=0;n<250;n++);
+						adc = 0;
+						for(uint8_t j=0; j<convNumber;j++) adc += adc_buffer[j];
+//						adc = adc >> 3;
+						if(adc > CURRENT_MAX_LIMIT)
+						{
+						//			HAL_TIM_PWM_Stop(&htim1, TIM_CHANNEL_3);
+							HAL_GPIO_WritePin(MAT_OUT_GPIO_Port, MAT_OUT_Pin, GPIO_PIN_RESET);
+							pwmOut = 0;
+							xSemaphoreGive(errShortcutHandle);
+						}
+					}
 
-				if(adc > CURRENT_MAX_LIMIT)
-				{
-				//			HAL_TIM_PWM_Stop(&htim1, TIM_CHANNEL_3);
-					HAL_GPIO_WritePin(MAT_OUT_GPIO_Port, MAT_OUT_Pin, GPIO_PIN_RESET);
-					pwmOut = 0;
-					xSemaphoreGive(errShortcutHandle);
-				}
-				else
-				{
-					HAL_GPIO_WritePin(MAT_OUT_GPIO_Port, MAT_OUT_Pin, GPIO_PIN_SET);
-				}
-
-				if((pwmOut != 0) && (adc <= CURRENT_MIN_LIMIT))
+				if((pwmOut > 1) && (adc <= CURRENT_MIN_LIMIT))
 				{
 					xSemaphoreGive(errWireBreakHandle);
 				}
@@ -724,8 +720,8 @@ void task_tempRead(void *argument)
 	  tempADC1 = HAL_ADCEx_InjectedGetValue(&hadc2, ADC_INJECTED_RANK_2);
 	  tempADC2 = HAL_ADCEx_InjectedGetValue(&hadc2, ADC_INJECTED_RANK_3);
 	  // подключен ли датчик
-	  if (tempADC1 >= 4050) tempConnected[0] = 0; else tempConnected[0] = 1;
-	  if (tempADC2 >= 4050) tempConnected[1] = 0; else tempConnected[1] = 1;
+	  if (tempADC1 > 3800) tempConnected[0] = 0; else tempConnected[0] = 1;
+	  if (tempADC2 > 3800) tempConnected[1] = 0; else tempConnected[1] = 1;
 	  //преобразование температуры в градусы
 	  t_old[0][7] = calc_temperature(tempADC1*64);
 	  t_old[1][7] = calc_temperature(tempADC2*64);

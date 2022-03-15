@@ -130,6 +130,10 @@ int main(void)
   HAL_TIM_PWM_Start(&htim4, TIM_CHANNEL_2);
   HAL_Delay(700);
   HAL_TIM_PWM_Stop(&htim4, TIM_CHANNEL_2);
+
+  HAL_GPIO_WritePin(MAT_OUT_GPIO_Port, MAT_OUT_Pin, GPIO_PIN_SET);
+  for (uint16_t i=0;i<1024;i++); //инициализация заряда затвора мосфета
+  HAL_GPIO_WritePin(MAT_OUT_GPIO_Port, MAT_OUT_Pin, GPIO_PIN_RESET);
   /* USER CODE END 2 */
 
   /* Init scheduler */
@@ -318,7 +322,7 @@ void lcdPrintTSet(float tSetup)
 	lcdSetXY(9, LCD_MAT_STRING);
 	lcdOut(tempToStr);
 	lcdSend(0xdf, DATA);
-	lcdOut("C");
+	lcdOut("C ");
 }
 
 void lcdPrintPoweroff(void)

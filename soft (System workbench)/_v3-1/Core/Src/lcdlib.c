@@ -504,10 +504,13 @@ void lcdPinsLow()
 }
 
 void lcdDelay(uint32_t delay) {
+	taskENTER_CRITICAL();
 	TIM2->CNT = 0;
 	while(TIM2->CNT < delay);
+	taskEXIT_CRITICAL();
 //	HAL_Delay(1);
 //	for(uint16_t i=delay*8192;i>0;i--);
+//	Delay_100us(delay);
 }
 
 void lcdInit() {
@@ -569,9 +572,9 @@ void lcdSetState(uint8_t state, uint8_t cur_state, uint8_t cur_mode)  {
 void lcdStrobe(void)
 {
 	LCD_EN_GPIO_Port->BSRR |= LCD_EN_Pin;
-	lcdDelay(300); //400
+	lcdDelay(30); //400
 	LCD_EN_GPIO_Port->BRR |= LCD_EN_Pin;
-	lcdDelay(100); //100
+	lcdDelay(10); //100
 }
 
 //void lcdSet4bitMode(void)

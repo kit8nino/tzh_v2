@@ -47,7 +47,8 @@ Core/Src/freertos.o: ../Core/Src/freertos.c \
  D:/work/ׂÿזוכמג/_v3-1/Core/Inc/adc.h \
  D:/work/ׂÿזוכמג/_v3-1/Core/Inc/main.h \
  D:/work/ׂÿזוכמג/_v3-1/Core/Inc/tim.h \
- D:/work/ׂÿזוכמג/_v3-1/Core/Inc/lcdlib.h
+ D:/work/ׂÿזוכמג/_v3-1/Core/Inc/lcdlib.h \
+ D:/work/ׂÿזוכמג/_v3-1/Core/Inc/delay10us.h
 
 D:/work/ׂÿזוכמג/_v3-1/Middlewares/Third_Party/FreeRTOS/Source/include/FreeRTOS.h:
 
@@ -146,3 +147,5 @@ D:/work/ׂÿזוכמג/_v3-1/Core/Inc/main.h:
 D:/work/ׂÿזוכמג/_v3-1/Core/Inc/tim.h:
 
 D:/work/ׂÿזוכמג/_v3-1/Core/Inc/lcdlib.h:
+
+D:/work/ׂÿזוכמג/_v3-1/Core/Inc/delay10us.h:

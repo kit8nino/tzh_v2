@@ -131,8 +131,7 @@ void calibrateDsTemp(void);
 
 #define BTNS_GPIO_Port GPIOB
 #define BTN_READ_DELAY_MS 100
-#define BTN_DEBOUNCE_DELAY_MS 50
-#define BTN_PRESSED_BEEP 70
+#define BTN_PRESSED_BEEP 50
 #define MENU_ENTER_DELAY_MS 400
 #define MENU_ENTER_BEEP 300
 #define RESET_MENU_DELAY_MS 15000

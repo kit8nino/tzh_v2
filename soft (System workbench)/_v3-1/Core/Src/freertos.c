@@ -402,15 +402,32 @@ void StartDefaultTask(void *argument)
 			vTaskSuspend(btnManagerHandle);
 			vTaskSuspend(menuTaskHandle);
 			vTaskSuspend(tempReadHandle);
-			taskENTER_CRITICAL();
+//			taskENTER_CRITICAL();
+//			lcdSetUserChar(4, (uint8_t *)rus_I);
+//			HAL_Delay(30);
+//			lcdPrintShortcutErrorE795();
+//			HAL_Delay(100);
+//			lcdPrintError();
+//			lcdClear();
+			HAL_Delay(30);
+//			taskEXIT_CRITICAL();
+			lcdSetXY(0, 0);
+			lcdOut("E795_            ");
+			HAL_Delay(30);
+			lcdSetUserChar(7, (uint8_t *)rus_myagk);
 			lcdSetUserChar(4, (uint8_t *)rus_I);
-			lcdPrintShortcutErrorE795();
-			osDelay(150);
-			lcdPrintError();
-			taskEXIT_CRITICAL();
+			lcdSetUserChar(7, (uint8_t *)rus_myagk);
+			lcdSetUserChar(6, (uint8_t *)rus_P);
+			lcdSetUserChar(7, (uint8_t *)rus_myagk);
+
+
+			lcdSetXY(0, LCD_MAT_STRING);
+			lcdOut("HE"); lcdSend(4, DATA); lcdOut("C");
+			lcdSend(6, DATA); lcdOut("PABHOCT"); lcdSend(7, DATA);
+			lcdOut("   ");
+
 			for(;;)
 			{
-
 				HAL_TIM_PWM_Start(&htim4, TIM_CHANNEL_2);
 				HAL_Delay(SHORTCUT_ERR_BEEP);
 				HAL_TIM_PWM_Stop(&htim4, TIM_CHANNEL_2);
@@ -497,7 +514,7 @@ void StartDefaultTask(void *argument)
 							lcdPrintTemp(LCD_PATIENT_STRING, t2_old, tempConnected[1]);
 						}else
 						{
-//							if(inMenu==0)
+							if(inMenu==0)
 							{
 								lcdPrintPatientText();
 								lcdPrintTemp(LCD_PATIENT_STRING, t2_old, tempConnected[1]);
@@ -551,6 +568,7 @@ void startMenuTask(void *argument)
 {
   /* USER CODE BEGIN startMenuTask */
   float tNewSet;
+  uint8_t k=0;
   /* Infinite loop */
   for(;;)
   {
@@ -569,6 +587,7 @@ void startMenuTask(void *argument)
 	}
 	while((xSemaphoreTake(evMenuEnterHandle, 0) != pdTRUE))
 	{
+		k++;
 		taskENTER_CRITICAL();
 		inMenu = 1;
 		lcdPrintTSet(tNewSet);
@@ -586,6 +605,10 @@ void startMenuTask(void *argument)
 		    osTimerStart(resetMenuHandle, RESET_MENU_DELAY_MS);
 		}
 		osDelay(BTN_READ_DELAY_MS);
+		if(k>5){
+			lcdPrintMenu();
+			k = 0;
+		}
 	}
 	tSet = tNewSet;
 	writeSettings();

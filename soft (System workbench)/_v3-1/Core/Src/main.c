@@ -109,6 +109,9 @@ int main(void)
 
   lcdInit();
   //проверяем есть ли настройки
+  HAL_Delay(100);
+  lcdSetState(LCD_ENABLE, CURSOR_DISABLE, NO_BLINK);
+
   uint32_t buffer = readFlash(SETTINGS_PAGE);
   if(buffer==7)
   {
@@ -123,9 +126,16 @@ int main(void)
   //если нажаты обе кнопки, то входим в меню калибровки
   if(((BTNS_GPIO_Port->IDR & BTN1_Pin) != BTN1_Pin) && ((BTNS_GPIO_Port->IDR & BTN2_Pin) != BTN2_Pin))
   {
+	  HAL_TIM_PWM_Start(&htim4, TIM_CHANNEL_2);
+	  HAL_Delay(100);
+	  HAL_TIM_PWM_Stop(&htim4, TIM_CHANNEL_2);
+	  HAL_Delay(100);
+	  HAL_TIM_PWM_Start(&htim4, TIM_CHANNEL_2);
+	  HAL_Delay(100);
+	  HAL_TIM_PWM_Stop(&htim4, TIM_CHANNEL_2);
 	  calibrateDsTemp();
   }
-  lcdSetState(LCD_ENABLE, CURSOR_DISABLE, NO_BLINK);
+
   lcdPrintInitText();
   HAL_TIM_PWM_Start(&htim4, TIM_CHANNEL_2);
   HAL_Delay(700);

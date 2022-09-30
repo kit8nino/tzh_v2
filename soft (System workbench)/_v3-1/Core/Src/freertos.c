@@ -424,7 +424,7 @@ void StartDefaultTask(void *argument)
 				if(inMenu==0)
 				{
 					lcdPrintMatText();
-					lcdPrintTemp(LCD_MAT_STRING, t1_old, tempConnected[0]);
+					lcdPrintTemp(LCD_MAT_STRING, tempValue[0], tempConnected[0]);
 					lcdPrintPatientText();
 					lcdPrintTemp(LCD_PATIENT_STRING, t2_old, tempConnected[1]);
 				}
@@ -686,7 +686,7 @@ void tPwmTask(void *argument)
 					// у КЗ инвертированная логика, при замыкании на резистивном делителе напряжение проседает
 					// При КЗ скачок напряжения вниз
 
- 					if(adc0 < (adc_wb >> 3))
+ 					if(adc0 < (adc_wb >> 2))
 					{
 						HAL_GPIO_WritePin(MAT_OUT_GPIO_Port, MAT_OUT_Pin, GPIO_PIN_RESET);
 						pwmOut = 0;
@@ -700,9 +700,6 @@ void tPwmTask(void *argument)
 					xSemaphoreGive(errWireBreakHandle);
 				}
 			}
-		}else
-		{
-			HAL_GPIO_WritePin(MAT_OUT_GPIO_Port, MAT_OUT_Pin, GPIO_PIN_RESET);
 		}
 
 		HAL_GPIO_WritePin(MAT_OUT_GPIO_Port, MAT_OUT_Pin, GPIO_PIN_RESET);

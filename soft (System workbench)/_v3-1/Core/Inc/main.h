@@ -88,6 +88,8 @@ void calibrateDsTemp(void);
 #define TEMP_1_GPIO_Port GPIOA
 #define TEMP_2_Pin GPIO_PIN_2
 #define TEMP_2_GPIO_Port GPIOA
+#define U_REF_Pin GPIO_PIN_3
+#define U_REF_GPIO_Port GPIOA
 #define LCD_D7_Pin GPIO_PIN_4
 #define LCD_D7_GPIO_Port GPIOA
 #define LCD_D6_Pin GPIO_PIN_5
@@ -120,7 +122,7 @@ void calibrateDsTemp(void);
 #define consKi  0.001
 #define consKd  0.01
 
-#define PWM_PERIOD 26
+#define PWM_PERIOD 25
 
 #define tPERIOD 1000
 
@@ -136,11 +138,16 @@ void calibrateDsTemp(void);
 #define MENU_ENTER_BEEP 300
 #define RESET_MENU_DELAY_MS 15000
 #define RESET_TSET_DELAY_MS 10000
-#define CURRENT_MAX_LIMIT 99*8 //92*8 в лаборатории
+#define CURRENT_MAX_LIMIT 8000
+// теперь  нас не датчик тока, а резистивный делитель, параметры совсем другие
+// логика инвертирована: при обрыве на АЦП максимум, при КЗ - ноль
+//92*8 в лаборатории
 //66 - 5.3A, 107, 0.5Ohm = 187, 162 - 11A
 								// при v=11.5 рабочее значение 55
 								// при v=14.6 рабочее значение 67
-#define CURRENT_MIN_LIMIT 50 	//2, 38
+								// 11599 	//2, 38
+
+#define CURRENT_MIN_LIMIT 3900 // max = 4095
 #define SHORTCUT_ERR_BEEP 900
 #define WIREBREAK_ERR_BEEP 250
 #define HIGHTEMP_ERR_BEEP 100

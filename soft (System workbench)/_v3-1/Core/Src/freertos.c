@@ -63,6 +63,7 @@ float dsCalibrate[TEMP_MAX_SENSORS];
 float tempValue[TEMP_MAX_SENSORS];
 uint8_t tempConnected[TEMP_MAX_SENSORS];
 
+
 /* USER CODE END Variables */
 /* Definitions for defaultTask */
 osThreadId_t defaultTaskHandle;
@@ -339,17 +340,7 @@ void StartDefaultTask(void *argument)
 {
   /* USER CODE BEGIN StartDefaultTask */
   /* Infinite loop */
-//	FLASH_EraseInitTypeDef EraseInitStruct;
-//	uint32_t PAGEError = 0;
-//
-//	EraseInitStruct.TypeErase   = FLASH_TYPEEROSE_PAGES;
-//	EraseInitStruct.PageAddress = FLASH_USER_START_ADDR;
-//	EraseInitStruct.NbPages     = (FLASH_USER_END_ADDR - FLASH_USER_START_ADDR) / FLASH_PAGE_SIZE;
-//	HAL_FLASH_Unlock();
-//	if (HAL_FLASHEx_Erase(&EraseInitStruct, &PAGEError) != HAL_OK)
-//	{
-//	// error
-//	}
+
 	float pidErr=0, pidIntErr=0, pidDiffErr=0, lastError=0;
 	volatile float out;
 	float t1_old, t2_old;
@@ -360,13 +351,12 @@ void StartDefaultTask(void *argument)
 
 	//delay for first temperature read
 	osDelay(2000);
+
 	vTaskResume(pwmTaskHandle);
 	//lcd timer init
 	Delay_100usInit();
-//	xSemaphoreGive(xLcdMutexHandle);
 	t1_old = tempValue[0];
 	t2_old = tempValue[1];
-//	HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_3);
 
 	for(;;)
 	{
@@ -374,17 +364,16 @@ void StartDefaultTask(void *argument)
 		//PID calc
 		pidErr = tSet - tempValue[0];
 		pidDiffErr = (pidErr - lastError);
-		pidIntErr += consKi*pidErr;
+		pidIntErr += consKi * pidErr;
 		lastError = pidErr;
 		out = consKp*pidErr - consKd*pidDiffErr + pidIntErr;
 
-	//		setPWM(htim1, TIM_CHANNEL_3, 255, (uint32_t)out);
-		if(25.<out)
+		if(25. < out)
 		{
 			pwmOut = 25;
 		}else
 		{
-			if (0.>out)
+			if (0. > out)
 			{
 				pwmOut = 0;
 			}
@@ -402,15 +391,7 @@ void StartDefaultTask(void *argument)
 			vTaskSuspend(btnManagerHandle);
 			vTaskSuspend(menuTaskHandle);
 			vTaskSuspend(tempReadHandle);
-//			taskENTER_CRITICAL();
-//			lcdSetUserChar(4, (uint8_t *)rus_I);
-//			HAL_Delay(30);
-//			lcdPrintShortcutErrorE795();
-//			HAL_Delay(100);
-//			lcdPrintError();
-//			lcdClear();
 			HAL_Delay(30);
-//			taskEXIT_CRITICAL();
 			lcdSetXY(0, 0);
 			lcdOut("E795_            ");
 			HAL_Delay(30);
@@ -419,7 +400,6 @@ void StartDefaultTask(void *argument)
 			lcdSetUserChar(7, (uint8_t *)rus_myagk);
 			lcdSetUserChar(6, (uint8_t *)rus_P);
 			lcdSetUserChar(7, (uint8_t *)rus_myagk);
-
 
 			lcdSetXY(0, LCD_MAT_STRING);
 			lcdOut("HE"); lcdSend(4, DATA); lcdOut("C");
@@ -432,13 +412,6 @@ void StartDefaultTask(void *argument)
 				HAL_Delay(SHORTCUT_ERR_BEEP);
 				HAL_TIM_PWM_Stop(&htim4, TIM_CHANNEL_2);
 				HAL_Delay(400);
-//				xSemaphoreGive(xLcdMutexHandle);
-
-//				if(xSemaphoreTake(xBeepMutexHandle, tPERIOD ) == pdTRUE)
-//				{
-//					beep(SHORTCUT_ERR_BEEP, 300);
-//
-//				}
 			}
 		}else
 		{
@@ -450,10 +423,6 @@ void StartDefaultTask(void *argument)
 				pidIntErr = 0;
 				if(inMenu==0)
 				{
-//					lcdPrintHightempError();
-//					lcdPrintError45();
-//					lcdPrintError();
-//					xSemaphoreGive(xLcdMutexHandle);
 					lcdPrintMatText();
 					lcdPrintTemp(LCD_MAT_STRING, t1_old, tempConnected[0]);
 					lcdPrintPatientText();
@@ -473,10 +442,8 @@ void StartDefaultTask(void *argument)
 					pidIntErr = 0;
 					if(inMenu==0)
 					{
-//						lcdPrintWirebreakError();
 						lcdPrintError45();
 						lcdPrintError();
-//						xSemaphoreGive(xLcdMutexHandle);
 					}
 
 					if(xSemaphoreTake(xBeepMutexHandle, tPERIOD ) == pdTRUE)
@@ -503,13 +470,6 @@ void StartDefaultTask(void *argument)
 					{
 						if(tempConnected[1] != 1)
 						{
-//							lcdPrintError45();
-//							lcdPrintError();
-//							if(xSemaphoreTake(xBeepMutexHandle, tPERIOD ) == pdTRUE)
-//							{
-//								beep(DS_ERR_BEEP, DS_ERR_BEEP);
-//
-//							}
 							lcdPrintPatientText();
 							lcdPrintTemp(LCD_PATIENT_STRING, t2_old, tempConnected[1]);
 						}else
@@ -533,10 +493,8 @@ void StartDefaultTask(void *argument)
 								lcdPrintTSetZadano(tSet);
 							}
 
-				//			xSemaphoreGive(xLcdMutexHandle);
 						}else
 						{
-//							lcdPrintMenu();
 						}
 
 					}
@@ -544,7 +502,6 @@ void StartDefaultTask(void *argument)
 			}
 		}
 
-//		xSemaphoreGive(xLcdMutexHandle);
 		if(++temp_dec>TEMP_DECREMENT)
 		{
 			t1_old = tempValue[0];
@@ -573,7 +530,6 @@ void startMenuTask(void *argument)
   for(;;)
   {
 	xSemaphoreTake(evMenuEnterHandle, portMAX_DELAY);
-//	osTimerStart(settingsEnterHandle, SETTINGS_ENTER_DELAY_MS);
 	osTimerStart(resetMenuHandle, RESET_MENU_DELAY_MS);
 	lcdPrintMenu();
 	inMenu = 1;
@@ -668,7 +624,6 @@ void vBtnManager(void *argument)
 				if(xSemaphoreTake(xBeepMutexHandle, portMAX_DELAY ) == pdTRUE)
 				{
 					beep(BTN_PRESSED_BEEP, BTN_PRESSED_BEEP);
-//					osTimerStart(settingsEnterHandle, RESET_TSET_DELAY_MS);
 				}
 			}
 			osTimerStop(menuEnterHandle);
@@ -693,52 +648,66 @@ void tPwmTask(void *argument)
 	TickType_t xLastWakeTime;
 	xLastWakeTime = xTaskGetTickCount();
 
-	volatile uint32_t adc;
-	const uint8_t convNumber=8;
+	// коэффициент расчета порога, отталкиваясь от напряжения питания
+//	float k_current = 3;
+
+	uint16_t adc0;
+	uint16_t adc_wb=4096;
+	const uint8_t convNumber=2;
 	uint16_t adc_buffer[convNumber];
 
 	HAL_ADCEx_Calibration_Start(&hadc1);
 
-	HAL_ADC_Start_DMA(&hadc1, (uint32_t *) &adc_buffer, sizeof(adc_buffer));
-//	HAL_ADC_Start_DMA(&hadc1, (uint32_t *) &adc, sizeof(adc));
+	HAL_ADC_Start_DMA(&hadc1, (uint32_t*) &adc_buffer, sizeof(adc_buffer));
+//	adc_wb = adc_buffer[0];
 
   /* Infinite loop */
 	for(;;)
 	{
 		vTaskDelayUntil(&xLastWakeTime, PWM_PERIOD);
-
+		// значение отключенного одеяла
+		for(uint16_t i=0;i<1024;i++);
+		adc_wb = adc_buffer[0];
 		if(pwmOut>0)
 		{
+			HAL_GPIO_WritePin(MAT_OUT_GPIO_Port, MAT_OUT_Pin, GPIO_PIN_SET);
 			for(uint8_t j=0;j<pwmOut;j++)
 			{
-				HAL_GPIO_WritePin(MAT_OUT_GPIO_Port, MAT_OUT_Pin, GPIO_PIN_SET);
-//				osDelay(1);
 	//			delay for conversions
-				for(uint16_t i=0;i<128;i++)
-					{
-//						for(uint8_t n=0;n<250;n++);
-						adc = 0;
-						for(uint8_t j=0; j<convNumber;j++) adc += adc_buffer[j];
-//						adc = adc >> 3;
-						if(adc > CURRENT_MAX_LIMIT)
-						{
-						//			HAL_TIM_PWM_Stop(&htim1, TIM_CHANNEL_3);
-							HAL_GPIO_WritePin(MAT_OUT_GPIO_Port, MAT_OUT_Pin, GPIO_PIN_RESET);
-							pwmOut = 0;
-							xSemaphoreGive(errShortcutHandle);
-						}
-					}
+				osDelay(1);
+				// напряжение накопительно усредняем
 
-				if((pwmOut > 1) && (adc <= CURRENT_MIN_LIMIT))
+
+				//for(uint16_t i=0;i<128;i++)
+				{
+					adc0 = adc_buffer[0];
+
+					// напряжение на шунте лежит в первом элементе массива, контрольное напряжение питания - во втором
+					// у КЗ инвертированная логика, при замыкании на резистивном делителе напряжение проседает
+					// При КЗ скачок напряжения вниз
+
+ 					if(adc0 < (adc_wb >> 3))
+					{
+						HAL_GPIO_WritePin(MAT_OUT_GPIO_Port, MAT_OUT_Pin, GPIO_PIN_RESET);
+						pwmOut = 0;
+						xSemaphoreGive(errShortcutHandle);
+					}
+				}
+
+				// при обрыве скачок напряжения на ~70 единиц вверх
+				if(adc0 > adc_wb)
 				{
 					xSemaphoreGive(errWireBreakHandle);
 				}
-				osDelay(1);
 			}
 		}else
 		{
 			HAL_GPIO_WritePin(MAT_OUT_GPIO_Port, MAT_OUT_Pin, GPIO_PIN_RESET);
 		}
+
+		HAL_GPIO_WritePin(MAT_OUT_GPIO_Port, MAT_OUT_Pin, GPIO_PIN_RESET);
+
+
 	}
   /* USER CODE END tPwmTask */
 }
@@ -798,9 +767,7 @@ void task_tempRead(void *argument)
 void tMenuEnter(void *argument)
 {
   /* USER CODE BEGIN tMenuEnter */
-//	if(xSemaphoreTake(xLcdMutexHandle, tPERIOD ) == pdTRUE)
 	{
-//		lcdClear();
 		inTSetView = 0;
 
 		vTaskSuspend(pwmTaskHandle);
@@ -828,7 +795,6 @@ void tMenuEnter(void *argument)
 void tSettingsEnter(void *argument)
 {
   /* USER CODE BEGIN tSettingsEnter */
-//  xSemaphoreGive(evSettingsEnterHandle);
 	// выход из режима просмотра уставки
 	inTSetView = 0;
   /* USER CODE END tSettingsEnter */

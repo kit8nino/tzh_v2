@@ -118,9 +118,9 @@ void calibrateDsTemp(void);
 #define BUZZER_GPIO_Port GPIOB
 /* USER CODE BEGIN Private defines */
 // Определяем параметры PID
-#define consKp  10
-#define consKi  0.001
-#define consKd  0.01
+#define consKp  55
+#define consKi  0.01
+#define consKd  0.015
 
 #define PWM_PERIOD 25
 
@@ -132,22 +132,22 @@ void calibrateDsTemp(void);
 #define HIGHEST_TEMP 40.
 
 #define BTNS_GPIO_Port GPIOB
-#define BTN_READ_DELAY_MS 100
-#define BTN_PRESSED_BEEP 50
+#define BTN_READ_DELAY_MS 80
+#define BTN_PRESSED_BEEP 40
 #define MENU_ENTER_DELAY_MS 400
 #define MENU_ENTER_BEEP 300
 #define RESET_MENU_DELAY_MS 15000
 #define RESET_TSET_DELAY_MS 10000
 #define CURRENT_MAX_LIMIT 8000
-// теперь  нас не датчик тока, а резистивный делитель, параметры совсем другие
+// теперь  нас не датчик тока, а ОУ и резистивный делитель, параметры совсем другие
 // логика инвертирована: при обрыве на АЦП максимум, при КЗ - ноль
-//92*8 в лаборатории
-//66 - 5.3A, 107, 0.5Ohm = 187, 162 - 11A
+// 92*8 в лаборатории
+// 66 - 5.3A, 107, 0.5Ohm = 187, 162 - 11A
 								// при v=11.5 рабочее значение 55
 								// при v=14.6 рабочее значение 67
 								// 11599 	//2, 38
-
 #define CURRENT_MIN_LIMIT 3900 // max = 4095
+
 #define SHORTCUT_ERR_BEEP 900
 #define WIREBREAK_ERR_BEEP 250
 #define HIGHTEMP_ERR_BEEP 100

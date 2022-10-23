@@ -362,27 +362,30 @@ void StartDefaultTask(void *argument)
 	{
 	//		считывание и обновление ШИМ идет всегда, пока нет ошибок
 		//PID calc
-		pidErr = tSet - tempValue[0];
-		pidDiffErr = (pidErr - lastError);
-		pidIntErr += consKi * pidErr;
-		lastError = pidErr;
-		out = consKp*pidErr - consKd*pidDiffErr + pidIntErr;
+//		pidErr = tSet - tempValue[0];
+//		pidDiffErr = (pidErr - lastError);
+//		pidIntErr += consKi * pidErr;
+//		lastError = pidErr;
+//		out = consKp*pidErr - consKd*pidDiffErr + pidIntErr;
+//
+//		if(25. < out)
+//		{
+//			pwmOut = 25;
+//		}else
+//		{
+//			if (0. > out)
+//			{
+//				pwmOut = 0;
+//			}
+//			else
+//			{
+//				pwmOut = out;
+//			}
+//		}
 
-		if(25. < out)
-		{
-			pwmOut = 25;
-		}else
-		{
-			if (0. > out)
-			{
-				pwmOut = 0;
-			}
-			else
-			{
-				pwmOut = out;
-			}
-		}
+		// логика задания напряжения на выходе переехала в tempRead
 
+		// блок проверки и обработки ошибок
 		if(xSemaphoreTake(errShortcutHandle, 0) == pdTRUE)
 		{
 			HAL_GPIO_WritePin(MAT_OUT_GPIO_Port, MAT_OUT_Pin, GPIO_PIN_RESET);
@@ -434,7 +437,6 @@ void StartDefaultTask(void *argument)
 					beep(HIGHTEMP_ERR_BEEP, HIGHTEMP_ERR_BEEP);
 				}
 			}else
-
 			{
 				if(xSemaphoreTake(errWireBreakHandle, 0) == pdTRUE)
 				{
@@ -479,8 +481,6 @@ void StartDefaultTask(void *argument)
 								lcdPrintPatientText();
 								lcdPrintTemp(LCD_PATIENT_STRING, t2_old, tempConnected[1]);
 							}
-
-
 						}
 
 						if(inMenu==0)
@@ -492,11 +492,9 @@ void StartDefaultTask(void *argument)
 							{
 								lcdPrintTSetZadano(tSet);
 							}
-
 						}else
 						{
 						}
-
 					}
 				}
 			}
@@ -652,9 +650,10 @@ void tPwmTask(void *argument)
 //	float k_current = 3;
 
 	uint16_t adc0;
-	uint16_t adc_wb=4096;
+	uint16_t adc_wb=4095;
 	const uint8_t convNumber=2;
 	uint16_t adc_buffer[convNumber];
+	uint8_t wb_count=0;
 
 	HAL_ADCEx_Calibration_Start(&hadc1);
 
@@ -665,6 +664,7 @@ void tPwmTask(void *argument)
 	for(;;)
 	{
 		vTaskDelayUntil(&xLastWakeTime, PWM_PERIOD);
+
 		// значение отключенного одеяла
 		for(uint16_t i=0;i<1024;i++);
 		adc_wb = adc_buffer[0];
@@ -685,8 +685,8 @@ void tPwmTask(void *argument)
 					// напряжение на шунте лежит в первом элементе массива, контрольное напряжение питания - во втором
 					// у КЗ инвертированная логика, при замыкании на резистивном делителе напряжение проседает
 					// При КЗ скачок напряжения вниз
-
- 					if(adc0 < (adc_wb >> 2))
+					// отсечка - просадка на 25%
+ 					if(adc0 < ((adc_wb >> 1) + (adc_wb >> 2) + (adc_wb >> 4)))
 					{
 						HAL_GPIO_WritePin(MAT_OUT_GPIO_Port, MAT_OUT_Pin, GPIO_PIN_RESET);
 						pwmOut = 0;
@@ -697,7 +697,11 @@ void tPwmTask(void *argument)
 				// при обрыве скачок напряжения на ~70 единиц вверх
 				if(adc0 > adc_wb)
 				{
-					xSemaphoreGive(errWireBreakHandle);
+					wb_count++;
+					if(wb_count>4){
+						xSemaphoreGive(errWireBreakHandle);
+						wb_count = 0;
+					}
 				}
 			}
 		}
@@ -754,6 +758,20 @@ void task_tempRead(void *argument)
 	  }
 
 	  HAL_ADCEx_InjectedStop(&hadc2);
+
+		// временная простая логика: упала температура -- включить на полную.
+		// превысил нужную - выключить полностью
+		// близко к заданной - работать на частичной мощности
+		if(tempValue[0] <= tSet - .1)
+		{
+			pwmOut = 25;
+		} else if(tempValue[0] > tSet)
+		{
+			pwmOut = 0;
+		} else
+		{
+			pwmOut = 10;
+		}
 
       vTaskDelayUntil(&xLastWakeTime, TEMP_UPDATE_INTERVAL_MS);
   }

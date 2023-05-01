@@ -573,7 +573,7 @@ void lcdStrobe(void)
 {
 	taskENTER_CRITICAL();
 	LCD_EN_GPIO_Port->BSRR |= LCD_EN_Pin;
-	lcdDelay(30); //400
+	lcdDelay(25); //400
 	LCD_EN_GPIO_Port->BRR |= LCD_EN_Pin;
 	lcdDelay(10); //100
 	taskEXIT_CRITICAL();

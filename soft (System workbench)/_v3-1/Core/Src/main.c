@@ -109,7 +109,7 @@ int main(void)
 
   lcdInit();
   //проверяем есть ли настройки
-  HAL_Delay(100);
+  HAL_Delay(200);
   lcdSetState(LCD_ENABLE, CURSOR_DISABLE, NO_BLINK);
 
   uint32_t buffer = readFlash(SETTINGS_PAGE);

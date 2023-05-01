@@ -57,7 +57,7 @@ typedef StaticSemaphore_t osStaticSemaphoreDef_t;
 /* Private variables ---------------------------------------------------------*/
 /* USER CODE BEGIN Variables */
 float tSet = 38.0;
-uint32_t pwmOut=0;
+uint32_t pwmOut=25;
 uint8_t inMenu=0, inTSetView=0;
 float dsCalibrate[TEMP_MAX_SENSORS];
 float tempValue[TEMP_MAX_SENSORS];
@@ -671,12 +671,13 @@ void tPwmTask(void *argument)
 		if(pwmOut>0)
 		{
 			HAL_GPIO_WritePin(MAT_OUT_GPIO_Port, MAT_OUT_Pin, GPIO_PIN_SET);
+
+
+
 			for(uint8_t j=0;j<pwmOut;j++)
 			{
-	//			delay for conversions
+//			delay for conversions
 				osDelay(1);
-				// напряжение накопительно усредняем
-
 
 				//for(uint16_t i=0;i<128;i++)
 				{
@@ -686,11 +687,16 @@ void tPwmTask(void *argument)
 					// у КЗ инвертированная логика, при замыкании на резистивном делителе напряжение проседает
 					// При КЗ скачок напряжения вниз
 					// отсечка - просадка на 25%
- 					if(adc0 < ((adc_wb >> 1) + (adc_wb >> 2) + (adc_wb >> 4)))
+ 					if(adc0 < ((adc_wb >> 1) + (adc_wb >> 2)))
+ 					// просадка на 18%
+//					if(adc0 < ((adc_wb >> 1) + (adc_wb >> 2) + (adc_wb >> 4)))
+					// просадка в половину - ловим только полное КЗ
+//					if(adc0 < (adc_wb >> 1))
 					{
 						HAL_GPIO_WritePin(MAT_OUT_GPIO_Port, MAT_OUT_Pin, GPIO_PIN_RESET);
 						pwmOut = 0;
 						xSemaphoreGive(errShortcutHandle);
+						break;
 					}
 				}
 
@@ -703,6 +709,7 @@ void tPwmTask(void *argument)
 						wb_count = 0;
 					}
 				}
+
 			}
 		}
 
@@ -762,7 +769,7 @@ void task_tempRead(void *argument)
 		// временная простая логика: упала температура -- включить на полную.
 		// превысил нужную - выключить полностью
 		// близко к заданной - работать на частичной мощности
-		if(tempValue[0] <= tSet - .1)
+		if(tempValue[0] < tSet - .15)
 		{
 			pwmOut = 25;
 		} else if(tempValue[0] > tSet)
@@ -770,7 +777,7 @@ void task_tempRead(void *argument)
 			pwmOut = 0;
 		} else
 		{
-			pwmOut = 10;
+			pwmOut = 12;
 		}
 
       vTaskDelayUntil(&xLastWakeTime, TEMP_UPDATE_INTERVAL_MS);

@@ -678,6 +678,8 @@ void tPwmTask(void *argument)
 			{
 //			delay for conversions
 				osDelay(1);
+//				vTaskDelayUntil(&xLastWakeTime, 1);
+
 
 				//for(uint16_t i=0;i<128;i++)
 				{
@@ -687,6 +689,7 @@ void tPwmTask(void *argument)
 					// у КЗ инвертированная логика, при замыкании на резистивном делителе напряжение проседает
 					// При КЗ скачок напряжения вниз
 					// отсечка - просадка на 25%
+//					taskENTER_CRITICAL();
  					if(adc0 < ((adc_wb >> 1) + (adc_wb >> 2)))
  					// просадка на 18%
 //					if(adc0 < ((adc_wb >> 1) + (adc_wb >> 2) + (adc_wb >> 4)))
@@ -698,6 +701,7 @@ void tPwmTask(void *argument)
 						xSemaphoreGive(errShortcutHandle);
 						break;
 					}
+// 					taskEXIT_CRITICAL();
 				}
 
 				// при обрыве скачок напряжения на ~70 единиц вверх

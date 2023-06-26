@@ -110,10 +110,8 @@ void calibrateDsTemp(void);
 #define MAT_OUT_GPIO_Port GPIOB
 #define BTN2_Pin GPIO_PIN_5
 #define BTN2_GPIO_Port GPIOB
-#define BTN2_EXTI_IRQn EXTI9_5_IRQn
 #define BTN1_Pin GPIO_PIN_6
 #define BTN1_GPIO_Port GPIOB
-#define BTN1_EXTI_IRQn EXTI9_5_IRQn
 #define BUZZER_Pin GPIO_PIN_7
 #define BUZZER_GPIO_Port GPIOB
 /* USER CODE BEGIN Private defines */

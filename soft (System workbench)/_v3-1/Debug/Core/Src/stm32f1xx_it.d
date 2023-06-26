@@ -29,7 +29,15 @@ Core/Src/stm32f1xx_it.o: ../Core/Src/stm32f1xx_it.c \
  D:/work/ׂÿזוכמג/_v3-1/Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_tim.h \
  D:/work/ׂÿזוכמג/_v3-1/Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_tim_ex.h \
  D:/work/ׂÿזוכמג/_v3-1/Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_uart.h \
- D:/work/ׂÿזוכמג/_v3-1/Core/Inc/stm32f1xx_it.h
+ D:/work/ׂÿזוכמג/_v3-1/Core/Inc/stm32f1xx_it.h \
+ D:/work/ׂÿזוכמג/_v3-1/Middlewares/Third_Party/FreeRTOS/Source/include/FreeRTOS.h \
+ D:/work/ׂÿזוכמג/_v3-1/Core/Inc/FreeRTOSConfig.h \
+ D:/work/ׂÿזוכמג/_v3-1/Core/Inc/ntc_table.h \
+ D:/work/ׂÿזוכמג/_v3-1/Middlewares/Third_Party/FreeRTOS/Source/include/projdefs.h \
+ D:/work/ׂÿזוכמג/_v3-1/Middlewares/Third_Party/FreeRTOS/Source/include/portable.h \
+ D:/work/ׂÿזוכמג/_v3-1/Middlewares/Third_Party/FreeRTOS/Source/include/deprecated_definitions.h \
+ D:/work/ׂÿזוכמג/_v3-1/Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM3/portmacro.h \
+ D:/work/ׂÿזוכמג/_v3-1/Middlewares/Third_Party/FreeRTOS/Source/include/mpu_wrappers.h
 
 D:/work/ׂÿזוכמג/_v3-1/Core/Inc/main.h:
 
@@ -92,3 +100,19 @@ D:/work/ׂÿזוכמג/_v3-1/Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_tim_ex.h:
 D:/work/ׂÿזוכמג/_v3-1/Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_uart.h:
 
 D:/work/ׂÿזוכמג/_v3-1/Core/Inc/stm32f1xx_it.h:
+
+D:/work/ׂÿזוכמג/_v3-1/Middlewares/Third_Party/FreeRTOS/Source/include/FreeRTOS.h:
+
+D:/work/ׂÿזוכמג/_v3-1/Core/Inc/FreeRTOSConfig.h:
+
+D:/work/ׂÿזוכמג/_v3-1/Core/Inc/ntc_table.h:
+
+D:/work/ׂÿזוכמג/_v3-1/Middlewares/Third_Party/FreeRTOS/Source/include/projdefs.h:
+
+D:/work/ׂÿזוכמג/_v3-1/Middlewares/Third_Party/FreeRTOS/Source/include/portable.h:
+
+D:/work/ׂÿזוכמג/_v3-1/Middlewares/Third_Party/FreeRTOS/Source/include/deprecated_definitions.h:
+
+D:/work/ׂÿזוכמג/_v3-1/Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM3/portmacro.h:
+
+D:/work/ׂÿזוכמג/_v3-1/Middlewares/Third_Party/FreeRTOS/Source/include/mpu_wrappers.h:
